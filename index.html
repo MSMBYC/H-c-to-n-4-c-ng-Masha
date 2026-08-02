@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phiêu Lưu Toán Học cùng Masha - Chinh Phục Hệ Mặt Trời</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(ellipse at center, #0d1a3d 0%, #050914 70%, #000 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .screen { position: relative; z-index: 1; min-height: 100vh; display: none; padding: 20px; }
+  .screen.active { display: block; }
+
+  /* ---------- MASHA ROBOT ---------- */
+  .masha-wrap { display: flex; justify-content: center; }
+  .masha-bounce { animation: mashaFloat 2.6s ease-in-out infinite; }
+  @keyframes mashaFloat { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+  .antenna-blink { animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ---------- HOME ---------- */
+  #home { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 20px; }
+  #home h1 { font-size: 26px; font-weight: 700; text-shadow: 0 0 20px #4da6ff; margin: 16px 0 6px; }
+  #home p { color: #a9c0e8; margin-bottom: 22px; max-width: 380px; font-size: 14px; }
+  .big-btn { background: linear-gradient(180deg,#ffb84d,#ff8c1a); border: none; color: #2b1400; font-weight: 700; font-size: 17px; padding: 15px 38px; border-radius: 40px; cursor: pointer; box-shadow: 0 6px 0 #b35c00, 0 8px 20px rgba(255,140,0,.4); }
+  .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b35c00; }
+  .row-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .small-btn { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); color: #fff; font-weight: 600; font-size: 14px; padding: 10px 22px; border-radius: 30px; cursor: pointer; }
+  .speech-bubble { background: #fff; color: #2b2b4a; border-radius: 16px; padding: 10px 16px; font-size: 13px; max-width: 260px; position: relative; margin-bottom: 6px; font-weight: 500; }
+  .speech-bubble:after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border-width: 8px 8px 0; border-style: solid; border-color: #fff transparent transparent; }
+
+  /* ---------- MAP ---------- */
+  #mapTitle { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  #mapSub { text-align: center; color: #a9c0e8; font-size: 13px; margin-bottom: 18px; }
+  .progress-wrap { max-width: 500px; margin: 0 auto 22px; background: #1c2a4a; border-radius: 20px; height: 14px; overflow: hidden; border: 1px solid #3a4d7a; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg,#4dd88f,#2ecc71); width: 0%; transition: width .5s; }
+  .planet-map { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .planet-card { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 10px 16px; cursor: pointer; transition: transform .15s, background .15s; }
+  .planet-card:hover { transform: translateX(4px); background: rgba(255,255,255,.1); }
+  .planet-card.locked { opacity: .4; cursor: not-allowed; }
+  .planet-card.locked:hover { transform: none; }
+  .planet-card.review { border-color: #ffcf4d; background: rgba(255,207,77,.08); }
+  .planet-thumb { width: 52px; height: 52px; flex-shrink: 0; }
+  .planet-info { flex: 1; }
+  .planet-info .name { font-weight: 700; font-size: 15px; }
+  .planet-info .topic { font-size: 12px; color: #a9c0e8; }
+  .stars-earned { font-size: 13px; color: #ffcf4d; white-space: nowrap; }
+  .back-btn { position: fixed; top: 14px; left: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 8px 14px; border-radius: 20px; cursor: pointer; z-index: 5; font-size: 13px; }
+  .stk-btn { position: fixed; top: 14px; right: 14px; background: rgba(255,207,77,.15); border: 1px solid rgba(255,207,77,.4); color: #ffcf4d; padding: 8px 14px; border-radius: 20px; cursor: pointer; z-index: 5; font-size: 13px; }
+
+  /* ---------- PLANET SPHERES ---------- */
+  .sphere { border-radius: 50%; position: relative; box-shadow: inset -8px -8px 16px rgba(0,0,0,.45), inset 4px 4px 10px rgba(255,255,255,.25); }
+  .sphere.mercury { background: radial-gradient(circle at 32% 28%, #cabca0 0%, #a89a7d 35%, #7d6f57 70%, #574c3a 100%), radial-gradient(circle at 65% 60%, rgba(0,0,0,.25) 6%, transparent 7%), radial-gradient(circle at 45% 75%, rgba(0,0,0,.2) 5%, transparent 6%), radial-gradient(circle at 25% 55%, rgba(0,0,0,.18) 4%, transparent 5%); }
+  .sphere.venus { background: radial-gradient(circle at 32% 28%, #fdf0c8 0%, #f0d99a 35%, #dcb45f 70%, #b8903c 100%), radial-gradient(circle at 60% 40%, rgba(255,255,255,.25) 20%, transparent 40%); }
+  .sphere.earth { background: radial-gradient(circle at 32% 28%, #7fc4ff 0%, #3d8ce8 40%, #1f5fb8 75%, #123c7a 100%), radial-gradient(circle at 60% 35%, #5cb85c 10%, transparent 22%), radial-gradient(circle at 35% 60%, #4a9e4a 8%, transparent 20%), radial-gradient(circle at 70% 65%, rgba(255,255,255,.55) 12%, transparent 24%); }
+  .sphere.mars { background: radial-gradient(circle at 32% 28%, #f0a374 0%, #d1602f 35%, #a83e18 70%, #6e260c 100%), radial-gradient(circle at 60% 25%, rgba(255,255,255,.5) 8%, transparent 16%), radial-gradient(circle at 40% 70%, rgba(0,0,0,.2) 10%, transparent 22%); }
+  .sphere.saturn { background: radial-gradient(circle at 32% 28%, #fff3d6 0%, #eeddab 40%, #cdae6e 75%, #a5854c 100%); }
+  .sphere.uranus { background: radial-gradient(circle at 32% 28%, #e4fbf8 0%, #b3e8e4 40%, #7fc8ca 75%, #4f9a9c 100%); }
+  .ring-wrap { position: relative; display: inline-block; }
+  .ring { position: absolute; top: 50%; left: 50%; border: solid rgba(230,215,170,.85); border-radius: 50%; transform: translate(-50%,-50%) rotateX(75deg); pointer-events: none; }
+  .ring.uranus-ring { border-color: rgba(180,230,230,.6); transform: translate(-50%,-50%) rotate(98deg) rotateX(80deg); }
+
+  /* ---------- TRAVEL MINIGAME (BAN THIEN THACH) ---------- */
+  #travel { padding-top: 10px; }
+  #travelHeader { text-align: center; margin-bottom: 8px; }
+  #travelHeader .t1 { font-size: 16px; font-weight: 700; }
+  #travelHeader .t2 { font-size: 12px; color: #a9c0e8; }
+  #gameCanvasWrap { max-width: 420px; margin: 10px auto; position: relative; }
+  #travelCanvas { width: 100%; display: block; background: linear-gradient(180deg,#050914,#0d1a3d); border-radius: 16px; border: 1px solid rgba(255,255,255,.15); touch-action: none; }
+  #travelHud { display: flex; justify-content: space-between; max-width: 420px; margin: 8px auto; font-size: 13px; color: #d6e2f5; }
+  #travelHint { text-align: center; font-size: 12px; color: #7c93c2; margin-top: 10px; }
+
+  /* ---------- PLANET INTRO ---------- */
+  #planetIntro { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 30px; }
+  #planetIntro h2 { font-size: 21px; margin: 10px 0 6px; }
+  #planetIntro .fact-box { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 16px; max-width: 420px; margin: 14px 0; font-size: 14px; color: #d6e2f5; line-height: 1.5; }
+  #planetIntro .fact-box b { color: #ffcf4d; }
+
+  /* ---------- THEORY ---------- */
+  #theory { max-width: 480px; margin: 0 auto; padding-top: 50px; padding-bottom: 20px; }
+  #theory h2 { text-align: center; font-size: 19px; margin-bottom: 4px; }
+  #theory .sub { text-align: center; color: #a9c0e8; font-size: 13px; margin-bottom: 18px; }
+  .theory-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-left: 4px solid #4da6ff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 14px; line-height: 1.6; color: #e4ecfb; }
+  .theory-card .rule-title { color: #ffcf4d; font-weight: 700; font-size: 14.5px; display: block; margin-bottom: 4px; }
+  .theory-card .rule-body { display: block; margin-bottom: 8px; }
+  .theory-card .example { background: rgba(46,204,113,.08); border: 1px dashed rgba(46,204,113,.4); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #c9f5da; }
+  .theory-card .example .ex-label { color: #7fe0a3; font-weight: 700; margin-right: 4px; }
+  .num { background: rgba(255,207,77,.22); color: #ffdd7a; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+  .num2 { background: rgba(120,180,255,.22); color: #9cc6ff; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+  .num3 { background: rgba(255,158,203,.2); color: #ffb6d5; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+  #theoryFoot { text-align: center; margin-top: 10px; margin-bottom: 30px; }
+
+  /* ---------- GAME (quiz) ---------- */
+  #game { max-width: 480px; margin: 0 auto; padding-top: 40px; padding-bottom: 30px; }
+  #qCounter { text-align: center; color: #a9c0e8; font-size: 13px; margin-bottom: 6px; }
+  .hearts { text-align: center; margin-bottom: 16px; font-size: 18px; }
+  .question-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); border-radius: 18px; padding: 22px 18px; text-align: center; }
+  .question-card .badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 12px; background: #4d7aff; margin-bottom: 10px; }
+  .question-card .badge.review { background: #ffcf4d; color: #3a2900; }
+  .question-text { font-size: 19px; font-weight: 600; line-height: 1.4; margin-bottom: 20px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.2); color: #fff; padding: 13px; border-radius: 12px; font-size: 16px; cursor: pointer; text-align: left; }
+  .choice:hover { border-color: #4da6ff; }
+  .choice.correct { background: #1e8449; border-color: #2ecc71; }
+  .choice.wrong { background: #922b21; border-color: #e74c3c; }
+  #feedback { margin-top: 6px; font-size: 14px; min-height: 18px; color: #a9f5c9; font-weight: 600; }
+  #explainBox { display: none; text-align: left; background: rgba(77,166,255,.1); border: 1px solid rgba(77,166,255,.35); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 13.5px; line-height: 1.6; color: #e4ecfb; }
+  #explainBox b { color: #ffcf4d; }
+  #nextBtn { display: none; margin-top: 14px; }
+
+  /* ---------- RESULT ---------- */
+  #result { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 30px; }
+  #result .stars { font-size: 40px; margin: 10px 0; }
+  #result h2 { margin-bottom: 8px; }
+  #result p { color: #a9c0e8; margin-bottom: 14px; }
+  .sticker-reward { display: none; flex-direction: column; align-items: center; margin: 10px 0 18px; }
+  .sticker-reward .stk-wrap { width: 110px; height: 110px; background: rgba(255,255,255,.08); border: 2px dashed rgba(255,207,77,.5); border-radius: 20px; padding: 8px; }
+  .sticker-reward .lbl { margin-top: 8px; font-size: 13px; color: #ffcf4d; font-weight: 600; }
+
+  /* ---------- STICKERS GALLERY ---------- */
+  #stickers { max-width: 520px; margin: 0 auto; padding-top: 50px; }
+  #stickers h2 { text-align: center; font-size: 20px; margin-bottom: 4px; }
+  #stickers .sub { text-align: center; color: #a9c0e8; font-size: 13px; margin-bottom: 20px; }
+  .sticker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px; }
+  .sticker-item { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 10px; text-align: center; }
+  .sticker-item .stk-wrap { width: 100%; aspect-ratio: 1; }
+  .sticker-item.locked .stk-wrap { filter: grayscale(1); opacity: .3; }
+  .sticker-item .lbl { font-size: 11px; margin-top: 6px; color: #a9c0e8; }
+  .sticker-item.locked .lbl { color: #55607e; }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="masha-wrap masha-bounce" id="mashaHome"></div>
+  <div class="speech-bubble">Chào bạn! Mình là Masha 💙 Cùng mình du hành khám phá Hệ Mặt Trời, học Toán và sưu tầm sticker ngộ nghĩnh nhé!</div>
+  <h1>🚀 Phiêu Lưu Toán Học</h1>
+  <p>Chinh phục Hệ Mặt Trời cùng kiến thức Toán 4 - Kết nối tri thức. Học lý thuyết dễ hiểu, làm 10 câu hỏi, bắn thiên thạch và nhận sticker!</p>
+  <div class="row-btns">
+    <button class="big-btn" onclick="goTo('map')">Bắt đầu du hành</button>
+    <button class="small-btn" onclick="goTo('stickers')">🏆 Bộ sưu tập sticker</button>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="map" class="screen">
+  <button class="back-btn" onclick="goTo('home')">← Trạm chính</button>
+  <button class="stk-btn" onclick="goTo('stickers')">🏆 Sticker</button>
+  <div id="mapTitle">🌌 Bản đồ Hệ Mặt Trời</div>
+  <div id="mapSub">Chọn một hành tinh để bắt đầu nhiệm vụ</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="planet-map" id="planetMap"></div>
+</div>
+
+<!-- TRAVEL MINIGAME -->
+<div id="travel" class="screen">
+  <button class="back-btn" onclick="goTo('map')">← Bản đồ</button>
+  <div id="travelHeader">
+    <div class="t1">🔫 Masha bắn hạ thiên thạch</div>
+    <div class="t2" id="travelDest"></div>
+  </div>
+  <div id="travelHud"><span id="travelLives"></span><span id="travelTimer"></span></div>
+  <div id="gameCanvasWrap"><canvas id="travelCanvas" width="420" height="520"></canvas></div>
+  <div id="travelHint">👉 Kéo ngón tay trên màn hình để di chuyển - Masha tự động bắn hạ thiên thạch!</div>
+</div>
+
+<!-- PLANET INTRO -->
+<div id="planetIntro" class="screen">
+  <button class="back-btn" onclick="goTo('map')">← Bản đồ</button>
+  <div id="pi-sphere"></div>
+  <h2 id="pi-name"></h2>
+  <div class="fact-box" id="pi-fact"></div>
+  <button class="big-btn" id="pi-start">Xem lý thuyết</button>
+</div>
+
+<!-- THEORY -->
+<div id="theory" class="screen">
+  <button class="back-btn" onclick="goTo('map')">← Bản đồ</button>
+  <h2 id="th-name"></h2>
+  <div class="sub">📘 Kiến thức cần nhớ - Masha tổng hợp cho bạn</div>
+  <div id="th-cards"></div>
+  <div id="theoryFoot"><button class="big-btn" id="th-start">Bắt đầu làm bài (10 câu)</button></div>
+</div>
+
+<!-- GAME (quiz) -->
+<div id="game" class="screen">
+  <button class="back-btn" onclick="goTo('map')">← Bản đồ</button>
+  <div id="qCounter"></div>
+  <div class="hearts" id="hearts"></div>
+  <div class="question-card">
+    <div class="badge" id="qBadge">Toán 4</div>
+    <div class="question-text" id="qText"></div>
+    <div class="choices" id="qChoices"></div>
+    <div id="feedback"></div>
+    <div id="explainBox"></div>
+    <button class="big-btn" id="nextBtn">Câu tiếp theo →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="masha-wrap" id="mashaResult"></div>
+  <div class="stars" id="rStars"></div>
+  <h2 id="rTitle"></h2>
+  <p id="rDesc"></p>
+  <div class="sticker-reward" id="stickerReward">
+    <div class="stk-wrap" id="stickerRewardImg"></div>
+    <div class="lbl">🎁 Sticker mới đã mở khóa!</div>
+  </div>
+  <div class="row-btns">
+    <button class="big-btn" id="rBtn" onclick="goTo('map')">Về bản đồ Hệ Mặt Trời</button>
+  </div>
+</div>
+
+<!-- STICKERS GALLERY -->
+<div id="stickers" class="screen">
+  <button class="back-btn" onclick="goTo('map')">← Bản đồ</button>
+  <h2>🏆 Bộ sưu tập sticker</h2>
+  <div class="sub">Hoàn thành mỗi hành tinh để nhận sticker rô-bốt ngộ nghĩnh!</div>
+  <div class="sticker-grid" id="stickerGrid"></div>
+</div>
+
+<script>
+/* ================= STARFIELD BACKGROUND ================= */
+const c = document.getElementById('stars');
+const ctx = c.getContext('2d');
+function resize(){ c.width = innerWidth; c.height = innerHeight; }
+resize(); addEventListener('resize', resize);
+const starList = Array.from({length: 140}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: Math.random()*1.6, a: Math.random() }));
+function drawStars(){
+  ctx.clearRect(0,0,c.width,c.height);
+  starList.forEach(s => {
+    s.a += (Math.random()-0.5)*0.05;
+    ctx.globalAlpha = Math.max(0.1, Math.min(1, Math.abs(Math.sin(s.a))));
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r+0.6, 0, 7); ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ================= MASHA THE ROBOT (SVG) ================= */
+function mashaSVG(px){
+  return `
+  <svg width="${px}" height="${px*1.15}" viewBox="0 0 180 210" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="90" cy="195" rx="34" ry="8" fill="#4da6ff" opacity=".35"/>
+    <rect x="83" y="30" width="14" height="24" rx="6" fill="#c7d4ea"/>
+    <circle class="antenna-blink" cx="90" cy="24" r="9" fill="#ff9ecb"/>
+    <circle cx="90" cy="24" r="9" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+    <rect x="35" y="45" width="110" height="90" rx="34" fill="#eef2ff" stroke="#c7d4ea" stroke-width="3"/>
+    <rect x="52" y="60" width="76" height="52" rx="22" fill="#dceeff"/>
+    <circle cx="72" cy="88" r="11" fill="#2b2b4a"/>
+    <circle cx="75" cy="84" r="3.2" fill="#fff"/>
+    <circle cx="108" cy="88" r="11" fill="#2b2b4a"/>
+    <circle cx="111" cy="84" r="3.2" fill="#fff"/>
+    <circle cx="60" cy="100" r="6" fill="#ffb6d5" opacity=".8"/>
+    <circle cx="120" cy="100" r="6" fill="#ffb6d5" opacity=".8"/>
+    <path d="M78 104 Q90 112 102 104" stroke="#2b2b4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="20" y="140" width="140" height="55" rx="26" fill="#f4f7ff" stroke="#c7d4ea" stroke-width="3"/>
+    <path d="M90 155 l9 14 h-6 l7 12 -20 -14 h6 z" fill="#ff9ecb"/>
+    <rect x="5" y="150" width="24" height="14" rx="7" fill="#c7d4ea" transform="rotate(-15 17 157)"/>
+    <rect x="151" y="150" width="24" height="14" rx="7" fill="#c7d4ea" transform="rotate(15 163 157)"/>
+  </svg>`;
+}
+document.getElementById('mashaHome').innerHTML = mashaSVG(120);
+document.getElementById('mashaResult').innerHTML = mashaSVG(90);
+
+/* ================= PLANET SPHERE RENDER (bản đồ) ================= */
+function sphereHTML(type, size){
+  if (type === 'saturn' || type === 'uranus'){
+    const ringCls = type === 'uranus' ? 'ring uranus-ring' : 'ring';
+    const ringSize = size * 1.7;
+    return `<div class="ring-wrap" style="width:${size}px;height:${size}px;">
+      <div class="${ringCls}" style="width:${ringSize}px;height:${ringSize*0.34}px;border-width:${Math.max(3,size*0.045)}px;"></div>
+      <div class="sphere ${type}" style="width:${size}px;height:${size}px;position:relative;"></div>
+    </div>`;
+  }
+  return `<div class="sphere ${type}" style="width:${size}px;height:${size}px;"></div>`;
+}
+function stationHTML(size){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="20" fill="#cfd8e8"/>
+    <circle cx="50" cy="50" r="10" fill="#ffcf4d"/>
+    <rect x="8" y="46" width="26" height="8" rx="4" fill="#8fa3c9"/>
+    <rect x="66" y="46" width="26" height="8" rx="4" fill="#8fa3c9"/>
+    <rect x="46" y="8" width="8" height="26" rx="4" fill="#8fa3c9"/>
+    <rect x="46" y="66" width="8" height="26" rx="4" fill="#8fa3c9"/>
+  </svg>`;
+}
+
+/* ================= STICKER: PLANET-ROBOT MASCOT ================= */
+const stickerPalette = {
+  mercury: ['#c3b596','#7d6f57'], venus: ['#f5e3ac','#c9a55c'], earth: ['#6fb8ff','#1f5fb8'],
+  mars: ['#e88a5c','#a83e18'], saturn: ['#f5e6bc','#c2a568'], uranus: ['#c5f0ee','#7fc8ca'],
+  station: ['#d7deee','#8fa3c9']
+};
+function stickerSVG(type){
+  const [c1,c2] = stickerPalette[type];
+  const ring = (type === 'saturn' || type === 'uranus');
+  return `<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    ${ring ? `<ellipse cx="60" cy="62" rx="54" ry="15" fill="none" stroke="${type==='saturn'?'#e6d7aa':'#a8e6e6'}" stroke-width="6" opacity=".85" transform="rotate(-16 60 62)"/>` : ''}
+    <circle cx="60" cy="60" r="40" fill="${c1}" stroke="${c2}" stroke-width="3"/>
+    <rect x="53" y="16" width="14" height="4" rx="2" fill="${c2}"/>
+    <circle cx="60" cy="12" r="7" fill="#ff9ecb" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="46" cy="56" r="8" fill="#2b2b4a"/><circle cx="48.5" cy="52.5" r="2.3" fill="#fff"/>
+    <circle cx="74" cy="56" r="8" fill="#2b2b4a"/><circle cx="76.5" cy="52.5" r="2.3" fill="#fff"/>
+    <circle cx="39" cy="68" r="4.5" fill="#ffb6d5" opacity=".85"/><circle cx="81" cy="68" r="4.5" fill="#ffb6d5" opacity=".85"/>
+    <path d="M48 72 Q60 79 72 72" stroke="#2b2b4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ================= DATA: PLANETS, THEORY & QUESTIONS ================= */
+const planets = [
+{ id:'mercury', type:'mercury', name:'Sao Thủy', topic:'Số tự nhiên đến lớp triệu',
+  fact:'Sao Thủy là hành tinh <b>gần Mặt Trời nhất</b> và nhỏ nhất Hệ Mặt Trời. Ban ngày nóng tới 430°C, ban đêm lạnh tới -180°C!',
+  quizType:'toan4',
+  theory:[
+    { t:'Các hàng, các lớp', b:'Lớp đơn vị gồm 3 hàng: <b>đơn vị, chục, trăm</b>. Lớp nghìn gồm: <b>nghìn, chục nghìn, trăm nghìn</b>. Lớp triệu gồm: <b>triệu, chục triệu, trăm triệu</b>.',
+      ex:'Số <span class="num">6</span> <span class="num2">583</span> <span class="num3">921</span> → <span class="num">6</span> triệu <span class="num2">583</span> nghìn <span class="num3">921</span>.'},
+    { t:'Đọc và viết số', b:'Đọc từ trái sang phải, theo từng lớp. Hết mỗi lớp (trừ lớp cuối) đọc thêm chữ "triệu" hoặc "nghìn".',
+      ex:'<span class="num">2</span> <span class="num2">300</span> 000 đọc là "hai triệu ba trăm nghìn" (lớp triệu = <span class="num">2</span>, lớp nghìn = <span class="num2">300</span>).'},
+    { t:'So sánh số tự nhiên', b:'Số nào có nhiều chữ số hơn thì lớn hơn. Nếu số chữ số bằng nhau, so sánh lần lượt từng hàng từ trái sang phải.',
+      ex:'4 682 <span class="num">9</span>13 và 4 682 <span class="num2">3</span>91: đến hàng nghìn, <span class="num">9</span> > <span class="num2">3</span> nên số đầu lớn hơn.'},
+    { t:'Làm tròn số đến hàng trăm nghìn', b:'Nhìn chữ số ở hàng chục nghìn (ngay sau hàng trăm nghìn): nếu ≥ 5 thì làm tròn lên, nếu < 5 thì giữ nguyên (làm tròn xuống).',
+      ex:'356 482 làm tròn đến hàng trăm nghìn: chữ số hàng chục nghìn là <span class="num">5</span> (≥ 5) → làm tròn lên → kết quả = <span class="num2">400 000</span>.'},
+    { t:'Số chẵn, số lẻ', b:'Số có chữ số tận cùng là <b>0, 2, 4, 6, 8</b> là số chẵn. Số có chữ số tận cùng là <b>1, 3, 5, 7, 9</b> là số lẻ.',
+      ex:'<span class="num">1358</span> tận cùng là <span class="num">8</span> → số chẵn. <span class="num2">2 471</span> tận cùng là <span class="num2">1</span> → số lẻ.'},
+  ],
+  questions:[
+    {q:'Số 7 358 214 gồm mấy chữ số?', choices:['6','7','8'], correct:1, explain:'Đếm các chữ số: 7,3,5,8,2,1,4 → có <b>7</b> chữ số.'},
+    {q:'Số nào lớn hơn: 4 682 913 hay 4 682 391?', choices:['4 682 913','4 682 391','Bằng nhau'], correct:0, explain:'So sánh từ trái sang phải, đến hàng nghìn: <b>9 > 3</b> nên 4 682 913 lớn hơn.'},
+    {q:'Làm tròn số 356 482 đến hàng trăm nghìn được số nào?', choices:['400 000','300 000','356 000'], correct:0, explain:'Chữ số hàng chục nghìn là 5 (≥5) nên làm tròn lên → <b>400 000</b>.'},
+    {q:'Số "Hai triệu ba trăm nghìn" viết là?', choices:['2 300 000','2 030 000','230 000'], correct:0, explain:'2 triệu = 2 000 000; 3 trăm nghìn = 300 000. Cộng lại: <b>2 300 000</b>.'},
+    {q:'Chữ số 5 trong số 6 583 921 thuộc hàng nào?', choices:['Hàng trăm nghìn','Hàng chục nghìn','Hàng nghìn'], correct:0, explain:'Trong 6 583 921: 6(triệu) 5(<b>trăm nghìn</b>) 8(chục nghìn) 3(nghìn) 9(trăm) 2(chục) 1(đơn vị).'},
+    {q:'Lớp triệu gồm các hàng nào?', choices:['Triệu, chục triệu, trăm triệu','Nghìn, chục nghìn, trăm nghìn','Đơn vị, chục, trăm'], correct:0, explain:'Lớp triệu luôn gồm đúng 3 hàng: <b>triệu, chục triệu, trăm triệu</b>.'},
+    {q:'900 000 + 50 000 + 6 000 = ?', choices:['956 000','950 600','965 000'], correct:0, explain:'Cộng theo từng hàng: 900 000 + 50 000 = 950 000; 950 000 + 6 000 = <b>956 000</b>.'},
+    {q:'Số nào dưới đây là số lẻ?', choices:['4 826','7 913','10 000'], correct:1, explain:'7 913 có chữ số tận cùng là <b>3</b> (số lẻ), nên đây là <b>số lẻ</b>.'},
+    {q:'Số liền sau của 999 999 là?', choices:['1 000 000','999 998','1 000 001'], correct:0, explain:'Số liền sau = số đó cộng thêm 1: 999 999 + 1 = <b>1 000 000</b>.'},
+    {q:'Trong ba số 45 230; 45 032; 45 302, số nào bé nhất?', choices:['45 230','45 032','45 302'], correct:1, explain:'So sánh hàng trăm: 45 032 có hàng trăm là <b>0</b>, nhỏ nhất trong ba số.'},
+  ]},
+{ id:'venus', type:'venus', name:'Sao Kim', topic:'Bốn phép tính với số tự nhiên',
+  fact:'Sao Kim là hành tinh <b>nóng nhất</b> Hệ Mặt Trời vì lớp khí dày giữ nhiệt. Nó còn tự quay ngược chiều các hành tinh khác!',
+  quizType:'toan4',
+  theory:[
+    { t:'Tính chất giao hoán', b:'Phép cộng: a + b = b + a. Phép nhân: a × b = b × a. Đổi chỗ các số, kết quả không đổi.',
+      ex:'<span class="num">3</span> + <span class="num2">5</span> = <span class="num2">5</span> + <span class="num">3</span> = <span class="num3">8</span>.'},
+    { t:'Tính chất kết hợp', b:'(a+b)+c = a+(b+c) và (a×b)×c = a×(b×c). Có thể nhóm các số theo cách thuận tiện nhất.',
+      ex:'(<span class="num">2</span>×<span class="num2">5</span>)×<span class="num">7</span> = <span class="num">2</span>×(<span class="num2">5</span>×<span class="num">7</span>) = <span class="num3">70</span>.'},
+    { t:'Tính chất phân phối của phép nhân với phép cộng', b:'a × (b + c) = a × b + a × c. Có thể nhân trước rồi cộng, hoặc cộng trong ngoặc trước rồi nhân.',
+      ex:'<span class="num">3</span> × (<span class="num2">4</span> + <span class="num2">2</span>) = <span class="num">3</span>×<span class="num2">4</span> + <span class="num">3</span>×<span class="num2">2</span> = 12+6 = <span class="num3">18</span>.'},
+    { t:'Nhân, chia số có nhiều chữ số', b:'Đặt tính thẳng hàng, nhân/chia từng hàng và nhớ đúng vị trí khi có số dư/số nhớ.',
+      ex:'<span class="num">156</span> × <span class="num2">24</span> = <span class="num3">3 744</span>.'},
+    { t:'Biểu thức có chứa chữ', b:'Thay chữ bằng một số cụ thể rồi tính như bình thường.',
+      ex:'a × 3 với a = <span class="num">7</span> → <span class="num">7</span> × 3 = <span class="num3">21</span>.'},
+  ],
+  questions:[
+    {q:'Tính giá trị biểu thức: 2 350 + 4 780', choices:['7 130','7 030','7 230'], correct:0, explain:'2 350 + 4 780 = <b>7 130</b>.'},
+    {q:'Tính: 156 × 24', choices:['3 744','3 644','3 844'], correct:0, explain:'156 × 24 = 156 × 20 + 156 × 4 = 3 120 + 624 = <b>3 744</b>.'},
+    {q:'8 448 : 24 = ?', choices:['352','362','342'], correct:0, explain:'24 × 352 = 8 448, vậy 8 448 : 24 = <b>352</b>.'},
+    {q:'Tính chất giao hoán của phép cộng là gì?', choices:['a + b = b + a','a + b = b - a','a × b = b + a'], correct:0, explain:'Khi đổi chỗ các số hạng, tổng không thay đổi: <b>a + b = b + a</b>.'},
+    {q:'(25 + 15) × 2 = ?', choices:['80','55','90'], correct:0, explain:'Tính trong ngoặc trước: 25+15=40; sau đó 40 × 2 = <b>80</b>.'},
+    {q:'Biểu thức a × 3 với a = 7 có giá trị là?', choices:['21','10','73'], correct:0, explain:'Thay a = 7 vào biểu thức: 7 × 3 = <b>21</b>.'},
+    {q:'9 124 - 3 568 = ?', choices:['5 556','5 546','5 566'], correct:0, explain:'Đặt tính trừ có nhớ: 9 124 - 3 568 = <b>5 556</b>.'},
+    {q:'3 × (4 + 2) = ?', choices:['18','9','24'], correct:0, explain:'Áp dụng tính chất phân phối: 3×4 + 3×2 = 12+6 = <b>18</b> (hoặc tính trong ngoặc trước: 3×6=18).'},
+    {q:'3 600 : 60 = ?', choices:['60','6','600'], correct:0, explain:'Vì 60 × 60 = 3 600 nên 3 600 : 60 = <b>60</b>.'},
+    {q:'(2×3)×4 và 2×(3×4) có kết quả chung là?', choices:['24','20','28'], correct:0, explain:'(2×3)×4 = 6×4 = 24; 2×(3×4) = 2×12 = 24. Cả hai đều bằng <b>24</b> (tính chất kết hợp).'},
+  ]},
+{ id:'review1', type:'station', name:'Trạm ôn tập', topic:'Ôn lại kiến thức Toán 3',
+  fact:'Trạm vũ trụ - nơi Masha dừng chân bảo dưỡng tàu và <b>ôn lại kiến thức cũ</b> để không quên trước khi bay tiếp!',
+  quizType:'review',
+  theory:[
+    { t:'Bảng nhân, bảng chia', b:'Cần thuộc lòng bảng nhân, bảng chia từ 2 đến 9 để tính nhanh và chính xác.',
+      ex:'<span class="num">7</span> × <span class="num2">8</span> = <span class="num3">56</span>, vậy <span class="num3">56</span> : <span class="num2">8</span> = <span class="num">7</span>.'},
+    { t:'Chu vi hình chữ nhật, hình vuông', b:'Chu vi HCN = (dài + rộng) × 2. Chu vi hình vuông = cạnh × 4.',
+      ex:'HCN dài <span class="num">8</span>cm rộng <span class="num2">5</span>cm → chu vi = (<span class="num">8</span>+<span class="num2">5</span>)×2 = <span class="num3">26cm</span>.'},
+    { t:'Diện tích hình chữ nhật, hình vuông', b:'Diện tích HCN = dài × rộng. Diện tích hình vuông = cạnh × cạnh.',
+      ex:'HCN dài <span class="num">9</span>cm rộng <span class="num2">4</span>cm → diện tích = <span class="num">9</span>×<span class="num2">4</span> = <span class="num3">36cm²</span>.'},
+  ],
+  questions:[
+    {q:'(Ôn Toán 3) 7 × 8 = ?', choices:['54','56','64'], correct:1, explain:'7 × 8 = <b>56</b> (thuộc bảng nhân 8).'},
+    {q:'(Ôn Toán 3) Chu vi hình chữ nhật dài 8cm, rộng 5cm là?', choices:['26 cm','13 cm','40 cm'], correct:0, explain:'Chu vi = (dài+rộng)×2 = (8+5)×2 = <b>26 cm</b>.'},
+    {q:'(Ôn Toán 3) 9 245 + 1 678 = ?', choices:['10 923','10 823','11 923'], correct:0, explain:'9 245 + 1 678 = <b>10 923</b>.'},
+    {q:'(Ôn Toán 3) 6 × 9 = ?', choices:['54','45','56'], correct:0, explain:'6 × 9 = <b>54</b>.'},
+    {q:'(Ôn Toán 3) 48 : 6 = ?', choices:['7','8','9'], correct:1, explain:'6 × 8 = 48, vậy 48 : 6 = <b>8</b>.'},
+    {q:'(Ôn Toán 3) Diện tích hình vuông cạnh 7cm?', choices:['49 cm²','28 cm²','14 cm²'], correct:0, explain:'Diện tích = cạnh×cạnh = 7×7 = <b>49 cm²</b>.'},
+    {q:'(Ôn Toán 3) Chu vi hình vuông cạnh 6cm?', choices:['24 cm','36 cm','12 cm'], correct:0, explain:'Chu vi = cạnh×4 = 6×4 = <b>24 cm</b>.'},
+    {q:'(Ôn Toán 3) 63 : 7 = ?', choices:['9','8','7'], correct:0, explain:'7 × 9 = 63, vậy 63 : 7 = <b>9</b>.'},
+    {q:'(Ôn Toán 3) Diện tích hình chữ nhật dài 9cm, rộng 4cm?', choices:['36 cm²','26 cm²','13 cm²'], correct:0, explain:'Diện tích = dài×rộng = 9×4 = <b>36 cm²</b>.'},
+    {q:'(Ôn Toán 3) 8 × 7 = ?', choices:['54','56','64'], correct:1, explain:'8 × 7 = <b>56</b>.'},
+  ]},
+{ id:'earth', type:'earth', name:'Trái Đất', topic:'Góc và hình bình hành, hình thoi',
+  fact:'Trái Đất là hành tinh <b>duy nhất</b> có sự sống mà con người biết đến, quay quanh Mặt Trời mất 365 ngày!',
+  quizType:'toan4',
+  theory:[
+    { t:'Các loại góc', b:'Góc vuông = <span class="num">90°</span>. Góc nhọn < <span class="num">90°</span>. Góc tù > <span class="num">90°</span> và < <span class="num2">180°</span>. Góc bẹt = <span class="num2">180°</span>.',
+      ex:'Kim đồng hồ chỉ 3 giờ tạo thành góc <span class="num">90°</span> (góc vuông).'},
+    { t:'Hai đường thẳng vuông góc, song song', b:'Hai đường thẳng vuông góc cắt nhau tạo <span class="num">4</span> góc vuông. Hai đường thẳng song song không bao giờ cắt nhau.',
+      ex:'Các cạnh của một quyển sách hình chữ nhật luôn vuông góc từng đôi một.'},
+    { t:'Hình bình hành', b:'Có 2 cặp cạnh đối diện <b>song song và bằng nhau</b>.',
+      ex:'Mái nhà nghiêng, viên gạch lát xiên thường có hình bình hành.'},
+    { t:'Hình thoi', b:'Có <span class="num">4</span> cạnh bằng nhau, hai đường chéo <b>vuông góc</b> với nhau tại trung điểm.',
+      ex:'Hình vuông cũng là một hình thoi đặc biệt (có thêm <span class="num2">4</span> góc vuông)!'},
+  ],
+  questions:[
+    {q:'Góc lớn hơn góc vuông gọi là góc gì?', choices:['Góc nhọn','Góc tù','Góc bẹt'], correct:1, explain:'Góc lớn hơn 90° và nhỏ hơn 180° gọi là <b>góc tù</b>.'},
+    {q:'Hình bình hành có mấy cặp cạnh song song?', choices:['1 cặp','2 cặp','3 cặp'], correct:1, explain:'Hình bình hành có <b>2 cặp</b> cạnh đối diện song song với nhau.'},
+    {q:'Hình thoi có đặc điểm nào đúng?', choices:['4 cạnh bằng nhau','4 góc vuông','Chỉ 2 cạnh bằng nhau'], correct:0, explain:'Đặc điểm chính của hình thoi là <b>4 cạnh bằng nhau</b>.'},
+    {q:'Hai đường thẳng vuông góc tạo thành mấy góc vuông?', choices:['2','4','3'], correct:1, explain:'Hai đường thẳng vuông góc cắt nhau tạo thành <b>4 góc vuông</b> bằng nhau.'},
+    {q:'Góc bẹt có số đo bao nhiêu độ?', choices:['90°','180°','360°'], correct:1, explain:'Góc bẹt có số đo bằng <b>180°</b>, nhìn giống một đường thẳng.'},
+    {q:'Hai đường thẳng song song thì?', choices:['Cắt nhau tại 1 điểm','Không bao giờ cắt nhau','Vuông góc với nhau'], correct:1, explain:'Hai đường thẳng song song <b>không bao giờ</b> gặp nhau dù kéo dài mãi.'},
+    {q:'Trong hình bình hành, hai cạnh đối diện có đặc điểm gì?', choices:['Song song và bằng nhau','Vuông góc với nhau','Không bằng nhau'], correct:0, explain:'Hai cạnh đối diện của hình bình hành luôn <b>song song và bằng nhau</b>.'},
+    {q:'Đường chéo của hình thoi có đặc điểm gì?', choices:['Vuông góc với nhau','Song song với nhau','Bằng cạnh hình thoi'], correct:0, explain:'Hai đường chéo hình thoi <b>vuông góc</b> với nhau tại trung điểm mỗi đường.'},
+    {q:'Góc nhọn có số đo như thế nào?', choices:['Nhỏ hơn 90°','Bằng 90°','Lớn hơn 90°'], correct:0, explain:'Góc nhọn luôn có số đo <b>nhỏ hơn 90°</b>.'},
+    {q:'Hình vuông có phải một hình thoi đặc biệt không?', choices:['Có, vì 4 cạnh bằng nhau','Không, vì không có cạnh bằng nhau','Không liên quan'], correct:0, explain:'Hình vuông có 4 cạnh bằng nhau và 2 đường chéo vuông góc, nên nó cũng là <b>một hình thoi đặc biệt</b> (thêm 4 góc vuông).'},
+  ]},
+{ id:'mars', type:'mars', name:'Sao Hỏa', topic:'Đơn vị đo khối lượng, thời gian, biểu đồ',
+  fact:'Sao Hỏa được gọi là <b>"Hành tinh Đỏ"</b> vì bề mặt phủ đầy bụi oxit sắt! Nơi đây có núi lửa lớn nhất Hệ Mặt Trời.',
+  quizType:'toan4',
+  theory:[
+    { t:'Đơn vị đo khối lượng', b:'<span class="num">1</span> yến = <span class="num2">10</span>kg. <span class="num">1</span> tạ = <span class="num2">100</span>kg = 10 yến. <span class="num">1</span> tấn = <span class="num2">1 000</span>kg = 10 tạ.',
+      ex:'3 yến 5kg = <span class="num2">30</span>kg + 5kg = <span class="num3">35kg</span>.'},
+    { t:'Đơn vị đo diện tích: dm², m², mm²', b:'<span class="num">1</span> m² = <span class="num2">100</span> dm². <span class="num">1</span> dm² = <span class="num2">100</span> cm². <span class="num">1</span> cm² = <span class="num2">100</span> mm².',
+      ex:'2 m² = 2 × <span class="num2">100</span> = <span class="num3">200 dm²</span>.'},
+    { t:'Đơn vị đo thời gian', b:'<span class="num">1</span> thế kỷ = <span class="num2">100</span> năm. <span class="num">1</span> giờ = <span class="num2">60</span> phút. <span class="num">1</span> phút = <span class="num2">60</span> giây.',
+      ex:'2 thế kỷ = 2 × <span class="num2">100</span> = <span class="num3">200 năm</span>.'},
+    { t:'Biểu đồ cột', b:'Mỗi cột thể hiện một số liệu; cột càng cao thì giá trị càng lớn.',
+      ex:'Dùng biểu đồ cột để so sánh nhanh số lượng giữa nhiều nhóm, nhiều tháng.'},
+  ],
+  questions:[
+    {q:'1 tấn = ? tạ', choices:['10 tạ','100 tạ','1 000 tạ'], correct:0, explain:'1 tấn = 1 000kg = <b>10 tạ</b> (vì 1 tạ = 100kg).'},
+    {q:'1 thế kỷ = ? năm', choices:['10 năm','100 năm','1 000 năm'], correct:1, explain:'1 thế kỷ = <b>100 năm</b>.'},
+    {q:'3 yến 5kg = ? kg', choices:['35 kg','305 kg','53 kg'], correct:0, explain:'3 yến = 30kg; 30kg + 5kg = <b>35 kg</b>.'},
+    {q:'1 tạ = ? kg', choices:['10 kg','100 kg','1 000 kg'], correct:1, explain:'1 tạ = <b>100 kg</b>.'},
+    {q:'1 giờ = ? phút', choices:['60 phút','100 phút','24 phút'], correct:0, explain:'1 giờ = <b>60 phút</b>.'},
+    {q:'2 thế kỷ = ? năm', choices:['20 năm','200 năm','2 000 năm'], correct:1, explain:'1 thế kỷ = 100 năm nên 2 thế kỷ = <b>200 năm</b>.'},
+    {q:'1 m² = ? dm²', choices:['10 dm²','100 dm²','1 000 dm²'], correct:1, explain:'1 m² = <b>100 dm²</b>.'},
+    {q:'Trong biểu đồ cột, cột càng cao thì giá trị như thế nào?', choices:['Càng lớn','Càng nhỏ','Không đổi'], correct:0, explain:'Cột càng cao thể hiện số liệu <b>càng lớn</b>.'},
+    {q:'1 phút = ? giây', choices:['60 giây','100 giây','10 giây'], correct:0, explain:'1 phút = <b>60 giây</b>.'},
+    {q:'4 500 kg = ? tấn ... kg', choices:['4 tấn 500kg','45 tấn','450kg'], correct:0, explain:'4 500kg = 4 000kg + 500kg = <b>4 tấn 500kg</b> (vì 1 tấn = 1 000kg).'},
+  ]},
+{ id:'review2', type:'station', name:'Trạm ôn tập', topic:'Ôn lại kiến thức Toán 3',
+  fact:'Tiếp tục bảo dưỡng tàu vũ trụ và <b>ôn lại</b> các phép tính, hình học đã học ở lớp 3!',
+  quizType:'review',
+  theory:[
+    { t:'Số có nhiều chữ số', b:'Ôn đọc, viết, so sánh các số có 4-5 chữ số.',
+      ex:'8 5<span class="num">3</span>2 và 8 5<span class="num2">2</span>3: hàng chục <span class="num">3</span> > <span class="num2">2</span> nên <span class="num3">8 532</span> lớn hơn.'},
+    { t:'Cộng, trừ số có nhiều chữ số', b:'Đặt tính thẳng hàng, cộng/trừ từ phải sang trái, nhớ khi cần.',
+      ex:'<span class="num">6 054</span> - <span class="num2">2 187</span> = <span class="num3">3 867</span>.'},
+    { t:'Nhân, chia với số có 1 chữ số', b:'Nhân/chia lần lượt từng hàng từ phải sang trái.',
+      ex:'<span class="num">234</span> × <span class="num2">3</span> = <span class="num3">702</span>.'},
+  ],
+  questions:[
+    {q:'(Ôn Toán 3) Diện tích hình vuông cạnh 6cm?', choices:['24 cm²','36 cm²','12 cm²'], correct:1, explain:'Diện tích = cạnh×cạnh = 6×6 = <b>36 cm²</b>.'},
+    {q:'(Ôn Toán 3) 6 054 - 2 187 = ?', choices:['3 867','3 967','3 877'], correct:0, explain:'6 054 - 2 187 = <b>3 867</b>.'},
+    {q:'(Ôn Toán 3) 720 : 8 = ?', choices:['80','90','85'], correct:1, explain:'8 × 90 = 720, vậy 720 : 8 = <b>90</b>.'},
+    {q:'(Ôn Toán 3) Số liền trước của 5 000 là?', choices:['4 999','5 001','4 990'], correct:0, explain:'Số liền trước = số đó trừ đi 1: 5 000 - 1 = <b>4 999</b>.'},
+    {q:'(Ôn Toán 3) 234 × 3 = ?', choices:['702','602','712'], correct:0, explain:'234 × 3 = <b>702</b>.'},
+    {q:'(Ôn Toán 3) So sánh 8 532 và 8 523, số nào lớn hơn?', choices:['8 532','8 523','Bằng nhau'], correct:0, explain:'Đến hàng chục: 3 > 2 nên <b>8 532</b> lớn hơn.'},
+    {q:'(Ôn Toán 3) 999 : 9 = ?', choices:['111','101','110'], correct:0, explain:'9 × 111 = 999, vậy 999 : 9 = <b>111</b>.'},
+    {q:'(Ôn Toán 3) Viết số "Chín nghìn không trăm linh hai"', choices:['9 002','9 020','9 200'], correct:0, explain:'"Không trăm linh hai" nghĩa là 002, vậy số cần viết là <b>9 002</b>.'},
+    {q:'(Ôn Toán 3) 456 × 2 = ?', choices:['912','902','922'], correct:0, explain:'456 × 2 = <b>912</b>.'},
+    {q:'(Ôn Toán 3) 3 600 : 4 = ?', choices:['900','800','90'], correct:0, explain:'4 × 900 = 3 600, vậy 3 600 : 4 = <b>900</b>.'},
+  ]},
+{ id:'saturn', type:'saturn', name:'Sao Thổ', topic:'Phân số - Khái niệm, so sánh, rút gọn',
+  fact:'Sao Thổ nổi tiếng với <b>vành đai</b> tuyệt đẹp làm từ hàng tỉ mảnh băng và đá. Đây là hành tinh lớn thứ hai Hệ Mặt Trời!',
+  quizType:'toan4',
+  theory:[
+    { t:'Khái niệm phân số', b:'Phân số gồm <b>tử số</b> (trên) và <b>mẫu số</b> (dưới, khác 0). Mẫu số cho biết số phần bằng nhau, tử số cho biết số phần đã lấy.',
+      ex:'<span class="num">3</span>/<span class="num2">4</span> nghĩa là chia thành <span class="num2">4</span> phần bằng nhau, lấy <span class="num">3</span> phần.'},
+    { t:'Rút gọn phân số', b:'Chia cả tử số và mẫu số cho cùng một số (ước chung của cả hai).',
+      ex:'<span class="num">6</span>/<span class="num2">8</span> = (<span class="num">6</span>:2)/(<span class="num2">8</span>:2) = <span class="num3">3/4</span>.'},
+    { t:'So sánh phân số cùng mẫu số', b:'Phân số nào có tử số lớn hơn thì lớn hơn.',
+      ex:'<span class="num">3</span>/5 > <span class="num2">2</span>/5 vì <span class="num">3</span> > <span class="num2">2</span>.'},
+    { t:'Quy đồng mẫu số', b:'Nhân cả tử và mẫu của mỗi phân số với mẫu số của phân số kia (để hai mẫu số bằng nhau).',
+      ex:'1/<span class="num">2</span> và 1/<span class="num2">3</span> → quy đồng thành <span class="num3">3/6</span> và <span class="num3">2/6</span>.'},
+  ],
+  questions:[
+    {q:'Phân số 6/8 rút gọn thành?', choices:['3/4','2/3','4/6'], correct:0, explain:'Chia cả tử và mẫu cho 2: 6:2=3, 8:2=4 → <b>3/4</b>.'},
+    {q:'Phân số nào lớn hơn: 3/5 hay 2/5?', choices:['3/5','2/5','Bằng nhau'], correct:0, explain:'Cùng mẫu số, tử số 3 > 2 nên <b>3/5</b> lớn hơn.'},
+    {q:'Quy đồng mẫu số 1/2 và 1/3 được?', choices:['3/6 và 2/6','1/6 và 1/6','2/6 và 3/6'], correct:0, explain:'1/2 = 3/6 (nhân cả 2 số với 3); 1/3 = 2/6 (nhân cả 2 số với 2) → <b>3/6 và 2/6</b>.'},
+    {q:'Phân số 4/4 có giá trị bằng?', choices:['1','4','0'], correct:0, explain:'Tử số bằng mẫu số nên phân số đó bằng <b>1</b>.'},
+    {q:'Rút gọn phân số 10/15?', choices:['2/3','1/3','5/10'], correct:0, explain:'Chia cả tử và mẫu cho 5: 10:5=2, 15:5=3 → <b>2/3</b>.'},
+    {q:'Phân số nào bằng 1/2?', choices:['2/4','3/5','1/4'], correct:0, explain:'Rút gọn 2/4 (chia cả tử mẫu cho 2) = <b>1/2</b>.'},
+    {q:'Mẫu số của phân số cho biết điều gì?', choices:['Số phần bằng nhau chia ra từ một tổng thể','Số phần đã lấy','Luôn luôn bằng 1'], correct:0, explain:'Mẫu số cho biết tổng thể được chia thành <b>bao nhiêu phần bằng nhau</b>.'},
+    {q:'So sánh 2/3 và 3/4 (quy đồng mẫu 12: 2/3=8/12, 3/4=9/12), phân số nào lớn hơn?', choices:['3/4','2/3','Bằng nhau'], correct:0, explain:'Sau khi quy đồng: 8/12 và 9/12; vì 9 > 8 nên <b>3/4</b> lớn hơn.'},
+    {q:'Phân số 0/5 có giá trị bằng?', choices:['0','5','1'], correct:0, explain:'Tử số là 0 nên phân số đó bằng <b>0</b>.'},
+    {q:'Rút gọn phân số 12/18?', choices:['2/3','3/4','4/6'], correct:0, explain:'Chia cả tử và mẫu cho 6: 12:6=2, 18:6=3 → <b>2/3</b>.'},
+  ]},
+{ id:'uranus', type:'uranus', name:'Sao Thiên Vương', topic:'Cộng, trừ, nhân, chia phân số',
+  fact:'Sao Thiên Vương có trục nghiêng tới <b>98 độ</b>, gần như "nằm lăn" khi quay quanh Mặt Trời, rất khác các hành tinh khác!',
+  quizType:'toan4',
+  theory:[
+    { t:'Cộng, trừ phân số cùng mẫu số', b:'Giữ nguyên mẫu số, cộng hoặc trừ các tử số với nhau.',
+      ex:'<span class="num">2</span>/5 + <span class="num2">1</span>/5 = <span class="num3">3</span>/5.'},
+    { t:'Cộng, trừ phân số khác mẫu số', b:'Quy đồng mẫu số trước, rồi cộng/trừ tử số như bình thường.',
+      ex:'1/2 + 1/3 = 3/6 + 2/6 = <span class="num3">5/6</span>.'},
+    { t:'Nhân phân số', b:'Tử số nhân tử số, mẫu số nhân mẫu số.',
+      ex:'<span class="num">2</span>/<span class="num2">3</span> × <span class="num">3</span>/<span class="num2">4</span> = 6/12 = <span class="num3">1/2</span>.'},
+    { t:'Chia phân số', b:'Nhân phân số thứ nhất với <b>phân số nghịch đảo</b> của phân số thứ hai (đảo ngược tử và mẫu).',
+      ex:'3/4 : 1/2 = 3/4 × 2/1 = 6/4 = <span class="num3">3/2</span>.'},
+  ],
+  questions:[
+    {q:'2/5 + 1/5 = ?', choices:['3/5','3/10','2/10'], correct:0, explain:'Cùng mẫu số, cộng tử số: 2+1=3 → <b>3/5</b>.'},
+    {q:'3/4 - 1/4 = ?', choices:['2/4 = 1/2','2/8','4/4'], correct:0, explain:'Cùng mẫu số, trừ tử số: 3-1=2 → 2/4, rút gọn = <b>1/2</b>.'},
+    {q:'2/3 × 3/4 = ?', choices:['6/12 = 1/2','5/7','6/7'], correct:0, explain:'Nhân tử với tử, mẫu với mẫu: (2×3)/(3×4)=6/12, rút gọn = <b>1/2</b>.'},
+    {q:'1/2 + 1/3 = ?', choices:['5/6','2/5','2/6'], correct:0, explain:'Quy đồng mẫu số 6: 1/2=3/6, 1/3=2/6. Cộng tử: 3+2=5 → <b>5/6</b>.'},
+    {q:'3/4 : 1/2 = ?', choices:['3/2','3/8','1/2'], correct:0, explain:'Nhân với phân số nghịch đảo: 3/4 × 2/1 = 6/4 = <b>3/2</b>.'},
+    {q:'1 - 1/4 = ?', choices:['3/4','1/4','4/4'], correct:0, explain:'1 = 4/4; 4/4 - 1/4 = <b>3/4</b>.'},
+    {q:'2/7 × 7/2 = ?', choices:['1','4/14','2/2'], correct:0, explain:'(2×7)/(7×2) = 14/14 = <b>1</b>.'},
+    {q:'5/6 - 1/3 = ?', choices:['1/2','4/3','1/3'], correct:0, explain:'Quy đồng: 1/3=2/6; 5/6-2/6=3/6, rút gọn = <b>1/2</b>.'},
+    {q:'1/4 + 1/4 + 1/4 = ?', choices:['3/4','3/12','1/4'], correct:0, explain:'Cộng các tử số cùng mẫu: 1+1+1=3 → <b>3/4</b>.'},
+    {q:'4/5 × 5/4 = ?', choices:['1','9/20','20/9'], correct:0, explain:'(4×5)/(5×4) = 20/20 = <b>1</b>.'},
+  ]},
+];
+
+let currentPlanetIndex = 0;
+let currentQuestionIndex = 0;
+let currentLives = 3;
+let correctCount = 0;
+let progress = {};
+let stickersEarned = {};
+
+/* ================= NAVIGATION ================= */
+function goTo(screenId){
+  stopTravelGame();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenId === 'map') renderMap();
+  if (screenId === 'stickers') renderStickers();
+}
+
+function renderMap(){
+  const totalStars = Object.values(progress).reduce((a,b)=>a+b,0);
+  const maxStars = planets.length * 3;
+  document.getElementById('progressBar').style.width = (totalStars/maxStars*100) + '%';
+  const wrap = document.getElementById('planetMap');
+  wrap.innerHTML = '';
+  planets.forEach((p, i) => {
+    const locked = i > 0 && progress[planets[i-1].id] === undefined;
+    const card = document.createElement('div');
+    card.className = 'planet-card' + (locked ? ' locked' : '') + (p.quizType==='review' ? ' review' : '');
+    const stars = progress[p.id] !== undefined ? '⭐'.repeat(progress[p.id]) + '☆'.repeat(3-progress[p.id]) : (locked ? '🔒' : '☆☆☆');
+    const thumb = p.type === 'station' ? stationHTML(48) : sphereHTML(p.type, 48);
+    card.innerHTML = `
+      <div class="planet-thumb">${thumb}</div>
+      <div class="planet-info">
+        <div class="name">${p.name}</div>
+        <div class="topic">${p.topic}</div>
+      </div>
+      <div class="stars-earned">${stars}</div>
+    `;
+    if (!locked) card.onclick = () => openTravel(i);
+    wrap.appendChild(card);
+  });
+}
+
+function renderStickers(){
+  const grid = document.getElementById('stickerGrid');
+  grid.innerHTML = '';
+  planets.forEach(p => {
+    const earned = !!stickersEarned[p.id];
+    const item = document.createElement('div');
+    item.className = 'sticker-item' + (earned ? '' : ' locked');
+    item.innerHTML = `<div class="stk-wrap">${stickerSVG(p.type)}</div><div class="lbl">${earned ? p.name : '???'}</div>`;
+    grid.appendChild(item);
+  });
+}
+
+function openTravel(i){
+  currentPlanetIndex = i;
+  document.getElementById('travelDest').textContent = 'Điểm đến: ' + planets[i].name;
+  goTo('travel');
+  startTravelGame();
+}
+
+function openPlanetIntro(i){
+  currentPlanetIndex = i;
+  const p = planets[i];
+  document.getElementById('pi-sphere').innerHTML = p.type === 'station' ? stationHTML(110) : sphereHTML(p.type, 110);
+  document.getElementById('pi-name').textContent = p.name + ' — ' + p.topic;
+  document.getElementById('pi-fact').innerHTML = p.fact;
+  document.getElementById('pi-start').onclick = () => openTheory(i);
+  goTo('planetIntro');
+}
+
+function openTheory(i){
+  currentPlanetIndex = i;
+  const p = planets[i];
+  document.getElementById('th-name').textContent = p.name + ' — ' + p.topic;
+  const wrap = document.getElementById('th-cards');
+  wrap.innerHTML = '';
+  p.theory.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'theory-card';
+    card.innerHTML = `<span class="rule-title">📐 ${item.t}</span><span class="rule-body">${item.b}</span><div class="example"><span class="ex-label">Ví dụ:</span>${item.ex}</div>`;
+    wrap.appendChild(card);
+  });
+  document.getElementById('th-start').onclick = () => startGame(i);
+  goTo('theory');
+}
+
+/* ================= QUIZ GAME ================= */
+function startGame(i){
+  currentPlanetIndex = i;
+  currentQuestionIndex = 0;
+  currentLives = 3;
+  correctCount = 0;
+  goTo('game');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const p = planets[currentPlanetIndex];
+  const q = p.questions[currentQuestionIndex];
+  document.getElementById('qCounter').textContent = `Câu ${currentQuestionIndex+1} / ${p.questions.length} — ${p.name}`;
+  document.getElementById('hearts').textContent = '❤️'.repeat(currentLives) + '🖤'.repeat(3-currentLives);
+  const badge = document.getElementById('qBadge');
+  badge.textContent = p.quizType === 'review' ? 'Ôn tập Toán 3' : 'Toán 4';
+  badge.className = 'badge' + (p.quizType === 'review' ? ' review' : '');
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('explainBox').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  const choicesEl = document.getElementById('qChoices');
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'flex';
+  q.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = choice;
+    btn.onclick = () => answer(idx, btn);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function answer(idx, btn){
+  const p = planets[currentPlanetIndex];
+  const q = p.questions[currentQuestionIndex];
+  document.querySelectorAll('.choice').forEach(b => b.onclick = null);
+  if (idx === q.correct){
+    btn.classList.add('correct');
+    document.getElementById('feedback').textContent = '🎉 Chính xác! Masha rất vui!';
+    correctCount++;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice')[q.correct].classList.add('correct');
+    document.getElementById('feedback').textContent = '💡 Chưa đúng, xem lời giải của Masha nhé!';
+    currentLives--;
+    document.getElementById('hearts').textContent = '❤️'.repeat(Math.max(0,currentLives)) + '🖤'.repeat(3-currentLives);
+  }
+  const explainBox = document.getElementById('explainBox');
+  explainBox.innerHTML = '<b>🤖 Masha giải thích:</b><br>' + q.explain;
+  explainBox.style.display = 'block';
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = (currentQuestionIndex+1 >= p.questions.length) ? 'Xem kết quả →' : 'Câu tiếp theo →';
+  nextBtn.onclick = () => {
+    if (currentLives <= 0){ finishGame(false); return; }
+    currentQuestionIndex++;
+    if (currentQuestionIndex >= p.questions.length){ finishGame(true); }
+    else { renderQuestion(); }
+  };
+}
+
+function finishGame(completed){
+  const p = planets[currentPlanetIndex];
+  const stars = completed ? (correctCount >= 9 ? 3 : correctCount >= 6 ? 2 : 1) : 0;
+  const isNewSticker = completed && !stickersEarned[p.id];
+  if (completed){
+    progress[p.id] = Math.max(progress[p.id] || 0, stars);
+    stickersEarned[p.id] = true;
+  }
+  document.getElementById('mashaResult').innerHTML = mashaSVG(90);
+  document.getElementById('rStars').textContent = completed ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '☄️';
+  document.getElementById('rTitle').textContent = completed ? `Hoàn thành ${p.name}!` : 'Tàu vũ trụ cần sửa chữa!';
+  document.getElementById('rDesc').textContent = completed
+    ? `Bạn trả lời đúng ${correctCount}/${p.questions.length} câu. Hành tinh tiếp theo đã mở khóa!`
+    : 'Đừng lo, hãy ôn lại lý thuyết và thử lại nhé!';
+  const stickerReward = document.getElementById('stickerReward');
+  if (isNewSticker){
+    document.getElementById('stickerRewardImg').innerHTML = stickerSVG(p.type);
+    stickerReward.style.display = 'flex';
+  } else {
+    stickerReward.style.display = 'none';
+  }
+  const rBtn = document.getElementById('rBtn');
+  rBtn.textContent = 'Về bản đồ Hệ Mặt Trời';
+  rBtn.onclick = () => goTo('map');
+  goTo('result');
+}
+
+/* ================= TRAVEL MINIGAME: BAN THIEN THACH ================= */
+let travelAnim = null;
+let travelState = null;
+
+function startTravelGame(){
+  const canvas = document.getElementById('travelCanvas');
+  const tctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  travelState = {
+    shipX: W/2, shipY: H-70, shipW: 44, shipH: 44,
+    lives: 3, elapsed: 0, target: 12, rocks: [], bullets: [], lastSpawn: 0, lastFire: 0,
+    speed: 2.0, invuln: 0, over: false
+  };
+  document.getElementById('travelLives').textContent = '❤️❤️❤️';
+  document.getElementById('travelTimer').textContent = 'Thời gian: 0.0s / ' + travelState.target + 's';
+
+  const canvasEl = canvas;
+  function moveShipToClientX(clientX){
+    const rect = canvasEl.getBoundingClientRect();
+    const x = (clientX - rect.left) * (W/rect.width);
+    travelState.shipX = Math.max(travelState.shipW/2, Math.min(W-travelState.shipW/2, x));
+  }
+  let dragging = false;
+  canvasEl.ontouchstart = e => { e.preventDefault(); dragging = true; moveShipToClientX(e.touches[0].clientX); };
+  canvasEl.ontouchmove = e => { e.preventDefault(); if (dragging) moveShipToClientX(e.touches[0].clientX); };
+  canvasEl.ontouchend = e => { e.preventDefault(); dragging = false; };
+  canvasEl.onmousedown = e => { dragging = true; moveShipToClientX(e.clientX); };
+  canvasEl.onmousemove = e => { if (dragging) moveShipToClientX(e.clientX); };
+  window.addEventListener('mouseup', () => dragging = false);
+
+  let keys = {};
+  function keydown(e){ if (e.key==='ArrowLeft'||e.key==='a') keys.left = true; if (e.key==='ArrowRight'||e.key==='d') keys.right = true; }
+  function keyup(e){ if (e.key==='ArrowLeft'||e.key==='a') keys.left = false; if (e.key==='ArrowRight'||e.key==='d') keys.right = false; }
+  document.addEventListener('keydown', keydown);
+  document.addEventListener('keyup', keyup);
+
+  travelState._cleanup = () => {
+    document.removeEventListener('keydown', keydown);
+    document.removeEventListener('keyup', keyup);
+    canvasEl.ontouchstart = canvasEl.ontouchmove = canvasEl.ontouchend = null;
+    canvasEl.onmousedown = canvasEl.onmousemove = null;
+  };
+
+  let last = performance.now();
+  function loop(now){
+    if (!travelState || travelState.over) return;
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    travelState.elapsed += dt;
+
+    if (keys.left) travelState.shipX -= 260*dt;
+    if (keys.right) travelState.shipX += 260*dt;
+    travelState.shipX = Math.max(travelState.shipW/2, Math.min(W-travelState.shipW/2, travelState.shipX));
+    if (travelState.invuln > 0) travelState.invuln -= dt;
+
+    /* auto-fire: hoa luc manh, ban 3 tia song song moi 0.16s */
+    travelState.lastFire += dt;
+    if (travelState.lastFire > 0.16){
+      travelState.lastFire = 0;
+      [-16, 0, 16].forEach(off => {
+        travelState.bullets.push({ x: travelState.shipX+off, y: travelState.shipY-24, sp: 640 });
+      });
+    }
+    travelState.bullets.forEach(b => b.y -= b.sp*dt);
+    travelState.bullets = travelState.bullets.filter(b => b.y > -10);
+
+    /* spawn thien thach */
+    travelState.lastSpawn += dt;
+    const spawnRate = Math.max(0.4, 0.75 - travelState.elapsed*0.015);
+    if (travelState.lastSpawn > spawnRate){
+      travelState.lastSpawn = 0;
+      const size = 20 + Math.random()*22;
+      travelState.rocks.push({ x: Math.random()*(W-size)+size/2, y: -size, r: size/2, sp: travelState.speed + Math.random()*1.2 });
+    }
+    travelState.rocks.forEach(r => r.y += r.sp*60*dt);
+
+    /* va cham dan - thien thach */
+    for (let bi = travelState.bullets.length-1; bi>=0; bi--){
+      const b = travelState.bullets[bi];
+      for (let ri = travelState.rocks.length-1; ri>=0; ri--){
+        const r = travelState.rocks[ri];
+        const dx = r.x-b.x, dy = r.y-b.y;
+        if (Math.sqrt(dx*dx+dy*dy) < r.r+10){
+          travelState.rocks.splice(ri,1);
+          travelState.bullets.splice(bi,1);
+          break;
+        }
+      }
+    }
+    travelState.rocks = travelState.rocks.filter(r => r.y - r.r < H);
+
+    if (travelState.invuln <= 0){
+      for (const r of travelState.rocks){
+        const dx = r.x - travelState.shipX, dy = r.y - travelState.shipY;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if (dist < r.r + travelState.shipW*0.38){
+          travelState.lives--;
+          travelState.invuln = 1.4;
+          document.getElementById('travelLives').textContent = '❤️'.repeat(Math.max(0,travelState.lives)) + '🖤'.repeat(3-travelState.lives);
+          if (travelState.lives <= 0){ travelOver(false); return; }
+          break;
+        }
+      }
+    }
+
+    document.getElementById('travelTimer').textContent = 'Thời gian: ' + travelState.elapsed.toFixed(1) + 's / ' + travelState.target + 's';
+    if (travelState.elapsed >= travelState.target){ travelOver(true); return; }
+
+    drawTravel(tctx, W, H, travelState);
+    travelAnim = requestAnimationFrame(loop);
+  }
+  travelAnim = requestAnimationFrame(loop);
+}
+
+function drawTravel(tctx, W, H, s){
+  tctx.clearRect(0,0,W,H);
+  tctx.fillStyle = '#0a1230';
+  tctx.fillRect(0,0,W,H);
+  tctx.fillStyle = 'rgba(255,255,255,.6)';
+  for (let i=0;i<40;i++){
+    const x = (i*53 + s.elapsed*40) % W;
+    const y = (i*97 + s.elapsed*160) % H;
+    tctx.globalAlpha = 0.15 + (i%5)*0.1;
+    tctx.fillRect(x,y,2,2);
+  }
+  tctx.globalAlpha = 1;
+
+  s.bullets.forEach(b => {
+    tctx.fillStyle = '#7fe0ff';
+    tctx.fillRect(b.x-2, b.y-10, 4, 16);
+  });
+
+  s.rocks.forEach(r => {
+    tctx.save();
+    tctx.translate(r.x, r.y);
+    tctx.fillStyle = '#8a7a68';
+    tctx.beginPath();
+    for (let a=0;a<8;a++){
+      const ang = a/8*Math.PI*2;
+      const rad = r.r * (0.8 + (a%3===0?0.25:0));
+      const px = Math.cos(ang)*rad, py = Math.sin(ang)*rad;
+      if (a===0) tctx.moveTo(px,py); else tctx.lineTo(px,py);
+    }
+    tctx.closePath(); tctx.fill();
+    tctx.fillStyle = 'rgba(0,0,0,.25)';
+    tctx.beginPath(); tctx.arc(r.r*0.2, r.r*0.1, r.r*0.22, 0, 7); tctx.fill();
+    tctx.restore();
+  });
+
+  tctx.save();
+  tctx.globalAlpha = s.invuln > 0 ? (Math.sin(s.elapsed*30)>0?0.4:1) : 1;
+  tctx.translate(s.shipX, s.shipY);
+  tctx.fillStyle = 'rgba(120,180,255,.5)';
+  tctx.beginPath(); tctx.ellipse(0, s.shipH*0.42, 10, 16, 0, 0, 7); tctx.fill();
+  tctx.fillStyle = '#f4f7ff';
+  tctx.strokeStyle = '#c7d4ea'; tctx.lineWidth = 2;
+  tctx.beginPath(); tctx.roundRect(-s.shipW*0.32,-s.shipH*0.22,s.shipW*0.64,s.shipH*0.5,10); tctx.fill(); tctx.stroke();
+  tctx.fillStyle = '#dceeff';
+  tctx.beginPath(); tctx.arc(0,-s.shipH*0.12,9,0,7); tctx.fill();
+  tctx.fillStyle = '#2b2b4a';
+  tctx.beginPath(); tctx.arc(-3,-s.shipH*0.14,2.4,0,7); tctx.arc(4,-s.shipH*0.14,2.4,0,7); tctx.fill();
+  tctx.restore();
+}
+
+function travelOver(success){
+  travelState.over = true;
+  if (travelState._cleanup) travelState._cleanup();
+  cancelAnimationFrame(travelAnim);
+  if (success){
+    openPlanetIntro(currentPlanetIndex);
+  } else {
+    document.getElementById('mashaResult').innerHTML = mashaSVG(90);
+    document.getElementById('rStars').textContent = '☄️';
+    document.getElementById('rTitle').textContent = 'Tàu bị thiên thạch va trúng!';
+    document.getElementById('rDesc').textContent = 'Không sao, Masha đã sửa xong tàu rồi. Thử bay lại lần nữa nhé!';
+    document.getElementById('stickerReward').style.display = 'none';
+    const rBtn = document.getElementById('rBtn');
+    rBtn.textContent = 'Bay lại';
+    rBtn.onclick = () => openTravel(currentPlanetIndex);
+    goTo('result');
+  }
+}
+
+function stopTravelGame(){
+  if (travelAnim) cancelAnimationFrame(travelAnim);
+  if (travelState && travelState._cleanup) travelState._cleanup();
+  travelAnim = null; travelState = null;
+}
+
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
